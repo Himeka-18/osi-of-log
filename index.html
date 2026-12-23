@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>おしろぐ - oshi-log</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/custom.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <main class="main-content">
+      <!-- バンク画面 -->
+      <section id="view-bank" class="view-section">
+        <div class="placeholder-box">
+          <h2>バンク</h2>
+          <p>ここに貯金箱と収支履歴が入ります</p>
+        </div>
+      </section>
+
+      <!-- ログ画面 -->
+      <section id="view-log" class="view-section">
+        <div class="placeholder-box">
+          <h2>ログ</h2>
+          <p>ここにライブ参戦記録と思い出が入ります</p>
+        </div>
+      </section>
+
+      <!-- ホーム画面（初期表示） -->
+      <section id="view-home" class="view-section active">
+        <div class="placeholder-box">
+          <h2>ホーム</h2>
+          <p>ここに推しのデコレーション画面が入ります</p>
+        </div>
+      </section>
+
+      <!-- プラン画面 -->
+      <section id="view-plan" class="view-section">
+        <div class="placeholder-box">
+          <h2>プラン</h2>
+          <p>ここにカウントダウンとカレンダーが入ります</p>
+        </div>
+      </section>
+
+      <!-- システム画面 -->
+      <section id="view-system" class="view-section">
+        <!-- システムトップ（6つのメニュー） -->
+        <div id="sys-main-menu">
+          <div class="page-header">
+            <h2 class="page-title">システム</h2>
+            <p class="page-subtitle">設定したいメニューを選んでください</p>
+          </div>
+
+          <div class="system-grid">
+            <button class="sys-card" data-subpage="oshi-manage">
+              <div class="sys-icon"><i data-lucide="heart"></i></div>
+              <div class="sys-title">推し管理</div>
+              <div class="sys-desc">追加・一覧・テーマ色・公式リンク・プロフィール帳</div>
+            </button>
+
+            <button class="sys-card" data-subpage="home-custom">
+              <div class="sys-icon"><i data-lucide="home"></i></div>
+              <div class="sys-title">ホームカスタム</div>
+              <div class="sys-desc">背景の着せ替え・パーツ配置・ランダム表示</div>
+            </button>
+
+            <button class="sys-card" data-subpage="tag-manage">
+              <div class="sys-icon"><i data-lucide="tag"></i></div>
+              <div class="sys-title">タグ・定型文</div>
+              <div class="sys-desc">グループタグ・持ち物セット・貯金ルール整理</div>
+            </button>
+
+            <button class="sys-card" data-subpage="my-card">
+              <div class="sys-icon"><i data-lucide="id-card"></i></div>
+              <div class="sys-title">マイカード</div>
+              <div class="sys-desc">自分の推し活プロフィール帳・SNS交換カード</div>
+            </button>
+
+            <button class="sys-card" data-subpage="print-export">
+              <div class="sys-icon"><i data-lucide="printer"></i></div>
+              <div class="sys-title">印刷・書き出し</div>
+              <div class="sys-desc">プロフィール帳・思い出ログ・予定の印刷設定</div>
+            </button>
+
+            <button class="sys-card" data-subpage="data-manage">
+              <div class="sys-icon"><i data-lucide="database"></i></div>
+              <div class="sys-title">データ管理</div>
+              <div class="sys-desc">バックアップ保存・復元・アプリデータの初期化</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- サブ画面：推し管理一覧 -->
+        <div id="sys-subpage-oshi-manage" class="sys-subpage hidden">
+          <div class="subpage-header">
+            <button class="circle-icon-btn" onclick="backToSystemMenu()"><i data-lucide="chevron-left"></i></button>
+            <h2 class="page-title">推し管理</h2>
+            <button class="circle-icon-btn" id="oshi-search-btn"><i data-lucide="search"></i></button>
+          </div>
+
+          <button class="btn-primary" id="btn-open-add-oshi" style="margin-bottom: 10px;">＋ 推し追加</button>
+
+          <div class="sub-action-row">
+            <button class="pill-btn" id="btn-reset-theme">初期にもどす</button>
+            <button class="pill-btn" id="btn-select-home-oshi">ホーム表示選択</button>
+          </div>
+
+          <div id="oshi-cards-container" style="margin-top: 14px;">
+            <!-- JSで推し一覧を描画 -->
+          </div>
+        </div>
+
+        <!-- その他サブ画面用の汎用コンテナ -->
+        <div id="sys-subpage-generic" class="sys-subpage hidden">
+          <div class="subpage-header">
+            <button class="circle-icon-btn" onclick="backToSystemMenu()"><i data-lucide="chevron-left"></i></button>
+            <h2 class="page-title" id="generic-subpage-title">タイトル</h2>
+            <div style="width: 34px;"></div>
+          </div>
+          <div id="generic-subpage-body"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 下部ナビゲーションバー -->
+    <nav class="bottom-nav">
+      <button class="nav-item" data-target="bank">
+        <div class="nav-icon-wrap"><i data-lucide="coins"></i></div>
+        <span class="nav-label">バンク</span>
+      </button>
+      <button class="nav-item" data-target="log">
+        <div class="nav-icon-wrap"><i data-lucide="book-heart"></i></div>
+        <span class="nav-label">ログ</span>
+      </button>
+      <button class="nav-item active" data-target="home">
+        <div class="nav-icon-wrap"><i data-lucide="home"></i></div>
+        <span class="nav-label">ホーム</span>
+      </button>
+      <button class="nav-item" data-target="plan">
+        <div class="nav-icon-wrap"><i data-lucide="calendar-heart"></i></div>
+        <span class="nav-label">プラン</span>
+      </button>
+      <button class="nav-item" data-target="system">
+        <div class="nav-icon-wrap"><i data-lucide="sparkles"></i></div>
+        <span class="nav-label">システム</span>
+      </button>
+    </nav>
+
+    <!-- プロフィール帳・汎用モーダル -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+      <div class="modal-center-card" id="modal-card-container">
+        <!-- JSで中身を差し込みます -->
+      </div>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/datepicker.js"></script>
+  <script src="js/tags.js"></script>
+  <script src="js/filter.js"></script>
+  <script src="js/custom.js"></script>
+  <script src="js/bank.js"></script>
+  <script src="js/log.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/plan.js"></script>
+  <script src="js/system.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
